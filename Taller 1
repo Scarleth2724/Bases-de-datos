@@ -1,0 +1,113 @@
+-- ============================
+-- Creamos tablas 
+-- ============================
+
+CREATE TABLE Estudiante (
+    ID_Estudiante INT PRIMARY KEY,
+    Nombre VARCHAR(50),
+    Apellido VARCHAR(50),
+    Email VARCHAR(100)
+);
+
+CREATE TABLE Profesor (
+    ID_Profesor INT PRIMARY KEY,
+    Nombre VARCHAR(50),
+    Apellido VARCHAR(50),
+    Email VARCHAR(100)
+);
+
+CREATE TABLE Curso (
+    ID_Curso INT PRIMARY KEY,
+    Nombre_Curso VARCHAR(100),
+    ID_Profesor INT,
+    FOREIGN KEY (ID_Profesor) REFERENCES Profesor(ID_Profesor)
+);
+
+CREATE TABLE Inscripcion (
+    ID_Inscripcion INT PRIMARY KEY,
+    ID_Estudiante INT,
+    ID_Curso INT,
+    FOREIGN KEY (ID_Estudiante) REFERENCES Estudiante(ID_Estudiante),
+    FOREIGN KEY (ID_Curso) REFERENCES Curso(ID_Curso)
+);
+
+CREATE TABLE Calificacion (
+    ID_Calificacion INT PRIMARY KEY,
+    ID_Inscripcion INT,
+    Nota DECIMAL(5,2),
+    FOREIGN KEY (ID_Inscripcion) REFERENCES Inscripcion(ID_Inscripcion)
+);
+
+-- ============================
+-- Insertarmos los datos de prueba 
+-- ============================
+
+-- Estudiantes
+INSERT INTO Estudiante VALUES (1, 'Sol', 'Perez', 'sol.perez@email.com');
+INSERT INTO Estudiante VALUES (2, 'juan', 'Martinez', 'juan.martinez@email.com');
+INSERT INTO Estudiante VALUES (3, 'sofia', 'Gomez', 'sofia.gomez@email.com');
+
+-- Profesores
+INSERT INTO Profesor VALUES (1, 'Carlos', 'Ramirez', 'carlos.ramirez@email.com');
+INSERT INTO Profesor VALUES (2, 'Laura', 'Fernandez', 'laura.fernandez@email.com');
+
+-- Cursos
+INSERT INTO Curso VALUES (101, 'Matematicas', 1);
+INSERT INTO Curso VALUES (102, 'Historia', 2);
+INSERT INTO Curso VALUES (103, 'Programacion', 1);
+
+-- Inscripciones
+INSERT INTO Inscripcion VALUES (1, 1, 101); -- Ana en Matematicas
+INSERT INTO Inscripcion VALUES (2, 2, 101); -- Luis en Matematicas
+INSERT INTO Inscripcion VALUES (3, 3, 102); -- María en Historia
+INSERT INTO Inscripcion VALUES (4, 1, 103); -- Ana en Programacion
+
+-- Calificaciones
+INSERT INTO Calificacion VALUES (1, 1, 4.5); -- Ana en Matematicas
+INSERT INTO Calificacion VALUES (2, 2, 3.8); -- Luis en Matematicas
+INSERT INTO Calificacion VALUES (3, 3, 4.2); -- María en Historia
+INSERT INTO Calificacion VALUES (4, 4, 4.9); -- Ana en Programacion
+
+-- ============================
+-- Consultas del taller
+-- ============================
+
+-- 1. Todos los estudiantes
+SELECT * FROM Estudiante;
+
+-- 2. Cursos con profesor
+SELECT c.Nombre_Curso, p.Nombre, p.Apellido
+FROM Curso c
+JOIN Profesor p ON c.ID_Profesor = p.ID_Profesor;
+
+-- 3. Estudiantes inscritos en Matematicas (ID_Curso = 101)
+SELECT e.Nombre, e.Apellido
+FROM Inscripcion i
+JOIN Estudiante e ON i.ID_Estudiante = e.ID_Estudiante
+WHERE i.ID_Curso = 101;
+
+-- 4. Cursos en los que esta inscrito Ana (ID_Estudiante = 1)
+SELECT c.Nombre_Curso
+FROM Inscripcion i
+JOIN Curso c ON i.ID_Curso = c.ID_Curso
+WHERE i.ID_Estudiante = 1;
+
+-- 5. Estudiantes y calificaciones en Matematicas (ID_Curso = 101)
+SELECT e.Nombre, e.Apellido, cal.Nota
+FROM Calificacion cal
+JOIN Inscripcion i ON cal.ID_Inscripcion = i.ID_Inscripcion
+JOIN Estudiante e ON i.ID_Estudiante = e.ID_Estudiante
+WHERE i.ID_Curso = 101;
+
+-- 6. Promedio de Matema|ticas (ID_Curso = 101)
+SELECT AVG(cal.Nota) AS Promedio
+FROM Calificacion cal
+JOIN Inscripcion i ON cal.ID_Inscripcion = i.ID_Inscripcion
+WHERE i.ID_Curso = 101;
+
+-- 7. Profesores que enseñan mas de 2 cursos
+SELECT p.Nombre, p.Apellido, COUNT(c.ID_Curso) AS TotalCursos
+FROM Profesor p
+JOIN Curso c ON p.ID_Profesor = c.ID_Profesor
+GROUP BY p.ID_Profesor, p.Nombre, p.Apellido
+HAVING COUNT(c.ID_Curso) > 2;
